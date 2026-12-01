@@ -187,6 +187,72 @@ body {
   @apply rounded-full border border-white/10 bg-black/30 px-6 py-3 backdrop-blur-md;
 }
 
+.eh-chip {
+  @apply inline-flex min-h-9 items-center justify-center rounded-full border border-white/15 bg-white/[0.07] px-3.5 py-2 font-sans text-[11px] font-medium uppercase tracking-[0.16em] text-white/80 shadow-[0_10px_30px_rgba(0,0,0,0.18)] backdrop-blur-md transition-colors duration-300 hover:border-white/30 hover:bg-white/[0.12] hover:text-white;
+}
+
+.eh-chip:focus-visible,
+.eh-icon:focus-visible,
+.eh-play:focus-visible,
+.eh-primary:focus-visible {
+  outline: 2px solid rgba(214, 196, 255, 0.75);
+  outline-offset: 3px;
+}
+
+.eh-dock {
+  @apply rounded-[1.75rem] border border-white/10 bg-[#100c16]/75 px-4 py-3.5 shadow-[0_24px_80px_rgba(0,0,0,0.45)] backdrop-blur-xl sm:px-5;
+}
+
+.eh-primary {
+  @apply inline-flex min-h-11 items-center justify-center rounded-full bg-white px-6 py-3 font-sans text-sm font-medium text-[#1a1224] transition-colors duration-300 hover:bg-[#efe8ff];
+}
+
+.eh-icon {
+  @apply flex h-11 w-11 items-center justify-center rounded-full text-white/75 transition-colors duration-200 hover:bg-white/10 hover:text-white;
+}
+
+.eh-play {
+  @apply flex h-14 w-14 items-center justify-center rounded-full bg-white text-[#1a1224] shadow-[0_0_0_8px_rgba(255,255,255,0.06),0_12px_40px_rgba(160,130,220,0.35)] transition-transform duration-200 hover:scale-[1.03] active:scale-95;
+}
+
+.eh-range {
+  -webkit-appearance: none;
+  appearance: none;
+  height: 4px;
+  width: 100%;
+  border-radius: 999px;
+  background: linear-gradient(
+    90deg,
+    rgba(226, 214, 255, 0.95) var(--p, 0%),
+    rgba(255, 255, 255, 0.16) var(--p, 0%)
+  );
+  outline: none;
+  cursor: pointer;
+}
+
+.eh-range::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  height: 14px;
+  width: 14px;
+  border-radius: 999px;
+  background: #fff;
+  box-shadow: 0 0 0 4px rgba(180, 160, 255, 0.2);
+}
+
+.eh-range::-moz-range-thumb {
+  height: 14px;
+  width: 14px;
+  border: 0;
+  border-radius: 999px;
+  background: #fff;
+  box-shadow: 0 0 0 4px rgba(180, 160, 255, 0.2);
+}
+
+.eh-range:focus-visible {
+  outline: 2px solid rgba(214, 196, 255, 0.75);
+  outline-offset: 4px;
+}
+
 /* Whisper modal backdrop glow */
 .whisper-modal {
   animation: whisper-appear 0.6s ease-out forwards;

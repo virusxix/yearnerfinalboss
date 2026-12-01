@@ -26,7 +26,7 @@ export const JournalPanel = memo(function JournalPanel({ deviceId, onReplay }: P
       <button
         type="button"
         onClick={() => setJournalOpen(true)}
-        className="rounded-full border border-white/15 bg-white/5 px-4 py-2 font-sans text-xs uppercase tracking-widest text-white/70 backdrop-blur-md transition-all duration-500 hover:border-white/30 hover:text-white/90"
+        className="eh-chip"
       >
         Notes
       </button>
@@ -77,9 +77,12 @@ export const JournalPanel = memo(function JournalPanel({ deviceId, onReplay }: P
 
               <div className="flex-1 overflow-y-auto px-6 py-6">
                 {entries.length === 0 ? (
-                  <p className="font-serif text-lg text-white/35">
-                    Nothing saved yet. Tap the lyric to capture this instant.
-                  </p>
+                  <div className="rounded-3xl border border-dashed border-white/15 px-5 py-10 text-center">
+                    <p className="font-serif text-2xl text-white/75">Nothing saved yet.</p>
+                    <p className="mx-auto mt-3 max-w-xs font-sans text-sm leading-relaxed text-white/45">
+                      Tap the line that hits you. It stays with the song, even if you clear this browser.
+                    </p>
+                  </div>
                 ) : (
                   <ul className="space-y-5">
                     <AnimatePresence mode="popLayout">

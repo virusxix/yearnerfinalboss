@@ -48,7 +48,7 @@ function LyricModeToggle() {
           key={m.key}
           type="button"
           onClick={() => setMode(m.key)}
-          className={`rounded-full px-3 py-1 font-sans text-[9px] uppercase tracking-widest transition-all duration-300 ${
+          className={`min-h-8 rounded-full px-3.5 py-1.5 font-sans text-[11px] uppercase tracking-[0.16em] transition-all duration-300 ${
             mode === m.key
               ? "border border-violet-300/25 bg-violet-400/10 text-white/70"
               : "text-white/25 hover:text-white/50"

@@ -155,7 +155,7 @@ export const CaptureModal = memo(function CaptureModal({
                     exit={{ opacity: 0 }}
                     className="px-8 py-8 md:px-10 md:py-10"
                   >
-                    <p className="font-sans text-[10px] uppercase tracking-[0.3em] text-white/35">
+                    <p className="font-sans text-[11px] uppercase tracking-[0.22em] text-white/45">
                       Capture this moment
                     </p>
 
@@ -223,7 +223,7 @@ export const CaptureModal = memo(function CaptureModal({
 
                     <div className="mt-6 space-y-4">
                       <div>
-                        <label className="mb-1.5 block font-sans text-[10px] uppercase tracking-widest text-white/40">
+                        <label className="mb-1.5 block font-sans text-[11px] uppercase tracking-[0.16em] text-white/50">
                           For whom?
                         </label>
                         <input
@@ -236,7 +236,7 @@ export const CaptureModal = memo(function CaptureModal({
                         />
                       </div>
                       <div>
-                        <label className="mb-1.5 block font-sans text-[10px] uppercase tracking-widest text-white/40">
+                        <label className="mb-1.5 block font-sans text-[11px] uppercase tracking-[0.16em] text-white/50">
                           What do you feel?
                         </label>
                         <textarea
@@ -257,14 +257,14 @@ export const CaptureModal = memo(function CaptureModal({
                       <button
                         type="button"
                         onClick={save}
-                        className="rounded-full border border-violet-300/20 bg-violet-400/10 px-8 py-2.5 font-sans text-xs uppercase tracking-widest text-white/85 transition-all duration-500 hover:border-violet-300/40 hover:bg-violet-400/20"
+                        className="eh-primary"
                       >
                         Save
                       </button>
                       <button
                         type="button"
                         onClick={onClose}
-                        className="font-sans text-xs text-white/40 transition-colors hover:text-white/70"
+                        className="eh-chip"
                       >
                         Cancel
                       </button>

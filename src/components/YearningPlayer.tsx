@@ -140,7 +140,10 @@ const ProgressBar = memo(function ProgressBar({
       raf = requestAnimationFrame(tick);
       const pos = posRef.current ?? 0;
       const pct = Math.min(100, (pos / durationMs) * 100);
-      if (rangeRef.current) rangeRef.current.value = String(pct);
+      if (rangeRef.current) {
+        rangeRef.current.value = String(pct);
+        rangeRef.current.style.setProperty("--p", `${pct}%`);
+      }
       if (startRef.current) startRef.current.textContent = formatMs(pos);
     };
     raf = requestAnimationFrame(tick);
@@ -156,8 +159,10 @@ const ProgressBar = memo(function ProgressBar({
   );
 
   return (
-    <div className="flex w-full items-center gap-3 font-sans text-[10px] text-white/40">
-      <span ref={startRef}>0:00</span>
+    <div className="flex w-full items-center gap-3 font-sans text-[11px] tabular-nums text-white/50">
+      <span ref={startRef} className="w-8 text-left">
+        0:00
+      </span>
       <input
         ref={rangeRef}
         type="range"
@@ -166,9 +171,10 @@ const ProgressBar = memo(function ProgressBar({
         step={0.2}
         defaultValue={0}
         onChange={onChange}
-        className="h-1 flex-1 cursor-pointer accent-violet-300/80"
+        aria-label="Seek"
+        className="eh-range flex-1"
       />
-      <span>{formatMs(durationMs)}</span>
+      <span className="w-8 text-right">{formatMs(durationMs)}</span>
     </div>
   );
 });
@@ -453,7 +459,7 @@ export function YearningPlayer() {
 
   return (
     <motion.div
-      className="relative min-h-screen overflow-hidden"
+      className="relative min-h-screen overflow-x-hidden"
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
       transition={{ duration: 1.1, ease: [0.22, 1, 0.36, 1] }}
@@ -468,48 +474,54 @@ export function YearningPlayer() {
         onSeek={onSeekReplay}
       />
 
-      {/* Top-left controls */}
-      <div className="fixed left-6 top-6 z-40 flex items-center gap-2">
-        <button
-          type="button"
-          onClick={() => void logout()}
-          className="rounded-full border border-white/10 bg-white/5 px-3 py-1.5 font-sans text-[10px] uppercase tracking-widest text-white/45 backdrop-blur-md transition-colors hover:text-white/80"
-        >
-          Leave
-        </button>
-        <PlaylistPanel
-          deviceId={deviceId}
-          performanceMode={performanceMode}
-          preparePlayback={preparePlayback}
-        />
-      </div>
-
-      {/* Top-right controls */}
-      <div className="fixed right-6 top-6 z-40 flex items-center gap-2">
+      <header className="fixed inset-x-0 top-0 z-40 flex items-center justify-between gap-3 px-4 pt-[max(0.9rem,env(safe-area-inset-top))] sm:px-6">
+        <div className="flex min-w-0 items-center gap-2">
+          <p className="hidden pr-1 font-serif text-[15px] tracking-wide text-white/80 sm:block">
+            Echo &amp; Haze
+          </p>
+          <button type="button" onClick={() => void logout()} className="eh-chip">
+            Leave
+          </button>
+          <PlaylistPanel
+            deviceId={deviceId}
+            performanceMode={performanceMode}
+            preparePlayback={preparePlayback}
+          />
+        </div>
         <JournalPanel deviceId={deviceId} onReplay={onJournalReplay} />
-      </div>
+      </header>
 
       {/* Main content area */}
-      <div className="relative z-10 flex min-h-screen flex-col items-center justify-center px-6 pb-28 pt-20">
+      <div className="relative z-10 flex w-full flex-col items-center px-5 pb-64 pt-24 sm:min-h-screen sm:justify-center sm:px-6 sm:pb-52">
         {!active?.track ? (
           <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            transition={{ duration: 1 }}
-            className="max-w-md text-center"
+            initial={{ opacity: 0, y: 8 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.8 }}
+            className="w-full max-w-md rounded-[1.75rem] border border-white/10 bg-white/[0.05] px-6 py-8 text-center shadow-[0_24px_80px_rgba(0,0,0,0.28)] backdrop-blur-xl sm:px-8"
           >
-            <p className="font-serif text-2xl text-white/80 md:text-3xl">
+            <p className="font-sans text-[11px] uppercase tracking-[0.28em] text-white/40">
+              This tab
+            </p>
+            <p className="mt-3 font-serif text-3xl leading-tight text-white/90">
               Nothing is playing yet.
             </p>
-            <p className="mt-4 font-sans text-sm leading-relaxed text-white/45">
-              Press play to pull your Spotify session into this tab, or open{" "}
-              <span className="text-white/70">Playlists</span> and choose a song.
-              Audio plays here only on Spotify Premium, in Chrome, Edge, or Firefox
-              on a computer.
+            <p className="mt-4 font-sans text-sm leading-relaxed text-white/55">
+              Start audio in this browser, or open Playlists and choose a song.
+              Full playback needs Spotify Premium on a computer, in Chrome, Edge,
+              or Firefox.
             </p>
+            <button
+              type="button"
+              onClick={() => void togglePlay()}
+              className="eh-primary mt-7"
+            >
+              Play here
+            </button>
             {!sdkError && !ready ? (
-              <p className="mt-4 font-sans text-xs text-white/35">
-                Waking the web player…
+              <p className="mt-4 flex items-center justify-center gap-2 font-sans text-xs text-white/40">
+                <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-violet-200/80" />
+                Waking the web player
               </p>
             ) : null}
           </motion.div>
@@ -541,19 +553,19 @@ export function YearningPlayer() {
                   animate={{ opacity: 1, y: 0 }}
                   exit={{ opacity: 0, y: 4 }}
                   transition={{ duration: 0.6 }}
-                  className="mb-3 font-sans text-[9px] uppercase tracking-[0.35em] text-violet-200/40"
+                  className="mb-4 font-sans text-[11px] uppercase tracking-[0.28em] text-violet-100/55"
                 >
-                  Playing from <span className="text-violet-200/60">{contextName}</span>
+                  Playing from <span className="text-violet-100/80">{contextName}</span>
                 </motion.p>
               ) : null}
             </AnimatePresence>
 
-            <p className="mb-2 font-sans text-[10px] uppercase tracking-[0.3em] text-white/35">
+            <p className="mb-2 max-w-xl text-center font-sans text-[11px] uppercase tracking-[0.28em] text-white/45">
               {active.track.artists}
             </p>
-            <p className="mb-8 font-serif text-sm text-white/50 md:text-base">
+            <h2 className="mb-7 max-w-xl text-balance text-center font-serif text-2xl leading-tight text-white/90 sm:text-3xl">
               {active.track.name}
-            </p>
+            </h2>
 
             {lyricsOn && (
               <DualLyric
@@ -571,25 +583,21 @@ export function YearningPlayer() {
         )}
       </div>
 
-      {/* Playback controls — always visible */}
-      <div className="fixed bottom-0 left-0 right-0 z-30">
-        <div className="mx-auto flex max-w-xl flex-col items-center gap-2.5 px-6 pb-6">
-          {/* Lyrics toggle */}
-          <button
-            type="button"
-            onClick={() => setLyricsOn((v) => !v)}
-            className={`flex items-center gap-1.5 rounded-full px-3 py-1 text-[11px] tracking-wide transition-all ${
-              lyricsOn
-                ? "bg-white/10 text-white/80"
-                : "bg-white/5 text-white/30"
-            }`}
-          >
-            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" className="h-3.5 w-3.5">
-              <path fillRule="evenodd" d="M2 3.5A1.5 1.5 0 0 1 3.5 2h9A1.5 1.5 0 0 1 14 3.5v11.75A2.75 2.75 0 0 0 16.75 18h-12A2.75 2.75 0 0 1 2 15.25V3.5Zm3.75 7a.75.75 0 0 0 0 1.5h4.5a.75.75 0 0 0 0-1.5h-4.5Zm0 3a.75.75 0 0 0 0 1.5h4.5a.75.75 0 0 0 0-1.5h-4.5ZM5 6.75A.75.75 0 0 1 5.75 6h4.5a.75.75 0 0 1 0 1.5h-4.5A.75.75 0 0 1 5 6.75Z" clipRule="evenodd" />
-              <path d="M16.5 6.5h-1v8.75a1.25 1.25 0 1 0 2.5 0V8a1.5 1.5 0 0 0-1.5-1.5Z" />
-            </svg>
-            {lyricsOn ? "Lyrics" : "Lyrics off"}
-          </button>
+      <div className="fixed inset-x-0 bottom-0 z-30 px-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] sm:px-6">
+        <div className="eh-dock mx-auto flex w-full max-w-xl flex-col gap-3">
+          <div className="flex items-center justify-between gap-3">
+            <p className="min-w-0 truncate font-sans text-xs text-white/45">
+              {active?.track ? active.track.artists : ready ? "Ready in this tab" : "Connecting"}
+            </p>
+            <button
+              type="button"
+              onClick={() => setLyricsOn((v) => !v)}
+              aria-pressed={lyricsOn}
+              className={`eh-chip shrink-0 ${lyricsOn ? "" : "text-white/45"}`}
+            >
+              {lyricsOn ? "Lyrics" : "Lyrics off"}
+            </button>
+          </div>
 
           {active?.track ? (
             <ProgressBar
@@ -599,30 +607,35 @@ export function YearningPlayer() {
             />
           ) : null}
           {sdkError ? (
-            <p className="max-w-md text-center font-sans text-[11px] leading-relaxed text-amber-200/80">
+            <p className="rounded-2xl border border-amber-200/20 bg-amber-200/10 px-3 py-2 text-center font-sans text-xs leading-relaxed text-amber-100/90">
               {sdkError}
             </p>
           ) : null}
-          <div className="flex w-full items-center justify-between">
-            {/* Volume down */}
-            <button
-              type="button"
-              aria-label="Volume down"
-              onClick={() => setVolume(volume - 0.1)}
-              className="flex h-8 w-8 items-center justify-center rounded-full text-white/50 transition-colors hover:text-white/90"
-            >
-              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" className="h-4 w-4">
+          <div className="grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-2">
+            <label className="flex min-w-0 items-center gap-2 text-white/55">
+              <span className="sr-only">Volume</span>
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" className="h-4 w-4 shrink-0" aria-hidden>
                 <path d="M13.5 4.06c0-1.336-1.616-2.005-2.56-1.06l-4.5 4.5H4.508c-1.141 0-2.318.664-2.66 1.905A9.76 9.76 0 0 0 1.5 12c0 .898.121 1.768.35 2.595.341 1.24 1.518 1.905 2.659 1.905h1.93l4.5 4.5c.945.945 2.561.276 2.561-1.06V4.06Z" />
               </svg>
-            </button>
+              <input
+                type="range"
+                min={0}
+                max={100}
+                step={1}
+                value={Math.round(volume * 100)}
+                aria-label="Volume"
+                onChange={(e) => setVolume(Number(e.target.value) / 100)}
+                className="eh-range w-full max-w-28"
+                style={{ ["--p" as string]: `${Math.round(volume * 100)}%` }}
+              />
+            </label>
 
-            {/* Transport controls */}
-            <div className="flex items-center gap-5">
+            <div className="flex items-center gap-1 sm:gap-2">
               <button
                 type="button"
                 aria-label="Previous"
                 onClick={() => void prev()}
-                className="flex h-9 w-9 items-center justify-center rounded-full text-white/60 transition-colors hover:text-white"
+                className="eh-icon"
               >
                 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" className="h-5 w-5">
                   <path d="M9.195 18.44c1.25.714 2.805-.189 2.805-1.629v-2.34l6.945 3.968c1.25.715 2.805-.188 2.805-1.628V7.19c0-1.44-1.555-2.343-2.805-1.628L12 9.54V7.19c0-1.44-1.555-2.343-2.805-1.628l-7.108 4.061c-1.26.72-1.26 2.536 0 3.256l7.108 4.061Z" />
@@ -632,14 +645,14 @@ export function YearningPlayer() {
                 type="button"
                 aria-label={snapshot.isPlaying ? "Pause" : "Play here"}
                 onClick={() => void togglePlay()}
-                className="flex h-11 w-11 items-center justify-center rounded-full border border-white/20 text-white/90 transition-colors hover:border-white/40 hover:text-white"
+                className="eh-play"
               >
                 {snapshot.isPlaying ? (
                   <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" className="h-5 w-5">
                     <path fillRule="evenodd" d="M6.75 5.25a.75.75 0 0 1 .75-.75H9a.75.75 0 0 1 .75.75v13.5a.75.75 0 0 1-.75.75H7.5a.75.75 0 0 1-.75-.75V5.25Zm7.5 0A.75.75 0 0 1 15 4.5h1.5a.75.75 0 0 1 .75.75v13.5a.75.75 0 0 1-.75.75H15a.75.75 0 0 1-.75-.75V5.25Z" clipRule="evenodd" />
                   </svg>
                 ) : (
-                  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" className="h-5 w-5 ml-0.5">
+                  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" className="ml-0.5 h-5 w-5">
                     <path fillRule="evenodd" d="M4.5 5.653c0-1.427 1.529-2.33 2.779-1.643l11.54 6.347c1.295.712 1.295 2.573 0 3.286L7.28 19.99c-1.25.687-2.779-.217-2.779-1.643V5.653Z" clipRule="evenodd" />
                   </svg>
                 )}
@@ -648,26 +661,14 @@ export function YearningPlayer() {
                 type="button"
                 aria-label="Next"
                 onClick={() => void next()}
-                className="flex h-9 w-9 items-center justify-center rounded-full text-white/60 transition-colors hover:text-white"
+                className="eh-icon"
               >
                 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" className="h-5 w-5">
                   <path d="M5.055 7.06C3.805 6.347 2.25 7.25 2.25 8.69v6.622c0 1.44 1.555 2.343 2.805 1.628L12 12.872v2.128c0 1.44 1.555 2.343 2.805 1.628l7.108-4.061c1.26-.72 1.26-2.536 0-3.256l-7.108-4.06C13.555 4.846 12 5.75 12 7.19v2.13L5.055 5.432a.187.187 0 0 0 0 1.628Z" />
                 </svg>
               </button>
             </div>
-
-            {/* Volume up */}
-            <button
-              type="button"
-              aria-label="Volume up"
-              onClick={() => setVolume(volume + 0.1)}
-              className="flex h-8 w-8 items-center justify-center rounded-full text-white/50 transition-colors hover:text-white/90"
-            >
-              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" className="h-4 w-4">
-                <path d="M13.5 4.06c0-1.336-1.616-2.005-2.56-1.06l-4.5 4.5H4.508c-1.141 0-2.318.664-2.66 1.905A9.76 9.76 0 0 0 1.5 12c0 .898.121 1.768.35 2.595.341 1.24 1.518 1.905 2.659 1.905h1.93l4.5 4.5c.945.945 2.561.276 2.561-1.06V4.06ZM18.584 5.106a.75.75 0 0 1 1.06 0c3.808 3.807 3.808 9.98 0 13.788a.75.75 0 0 1-1.06-1.06 8.25 8.25 0 0 0 0-11.668.75.75 0 0 1 0-1.06Z" />
-                <path d="M15.932 7.757a.75.75 0 0 1 1.061 0 6 6 0 0 1 0 8.486.75.75 0 0 1-1.06-1.061 4.5 4.5 0 0 0 0-6.364.75.75 0 0 1 0-1.06Z" />
-              </svg>
-            </button>
+            <span aria-hidden className="hidden sm:block" />
           </div>
         </div>
       </div>

@@ -40,21 +40,9 @@ function formatDuration(ms: number) {
   return `${m}:${r.toString().padStart(2, "0")}`;
 }
 
-function hashSeed(input: string) {
-  return Array.from(input).reduce((acc, char) => acc + char.charCodeAt(0), 0);
-}
-
 function stripHtmlTags(text: string | null) {
   if (!text) return null;
   return text.replace(/<[^>]+>/g, "").trim() || null;
-}
-
-function cardPose(seed: number) {
-  return {
-    rotate: (seed % 9) - 4,
-    x: ((seed % 7) - 3) * 6,
-    y: ((seed % 5) - 2) * 10,
-  };
 }
 
 type RowData = {
@@ -464,7 +452,7 @@ export const PlaylistPanel = memo(function PlaylistPanel({
       <button
         type="button"
         onClick={() => setOpen(true)}
-        className="rounded-full border border-white/10 bg-white/5 px-3 py-1.5 font-sans text-[10px] uppercase tracking-widest text-white/45 backdrop-blur-md transition-colors hover:text-white/80"
+        className="eh-chip"
       >
         Playlists
       </button>
@@ -555,30 +543,22 @@ export const PlaylistPanel = memo(function PlaylistPanel({
                           No playlists found on your account.
                         </p>
                       ) : (
-                        <ul className="flex flex-wrap items-start gap-4 pb-10">
-                          {playlists.map((p, i) => {
-                            const pose = cardPose(hashSeed(p.id));
-                            return (
+                        <ul className="flex flex-col gap-3 pb-10">
+                          {playlists.map((p, i) => (
                             <motion.li
                               key={p.id}
-                              initial={{ opacity: 0, y: 16, scale: 0.96 }}
-                              animate={{ opacity: 1, y: 0, scale: 1 }}
+                              initial={{ opacity: 0, y: 12 }}
+                              animate={{ opacity: 1, y: 0 }}
                               transition={{
                                 delay: i * 0.03,
-                                duration: 0.7,
+                                duration: 0.45,
                                 ease: [0.22, 1, 0.36, 1],
-                              }}
-                              style={{
-                                width: "calc(50% - 0.5rem)",
-                                marginTop: pose.y,
-                                marginLeft: pose.x,
                               }}
                             >
                               <button
                                 type="button"
                                 onClick={() => openPlaylist(p)}
-                                style={{ rotate: `${pose.rotate}deg` }}
-                                className={`group relative flex w-full items-center gap-3 overflow-hidden rounded-3xl border border-white/15 bg-white/[0.08] px-4 py-3 text-left shadow-[0_10px_40px_rgba(55,35,88,0.3)] transition-all duration-700 hover:-translate-y-1 hover:border-violet-200/30 hover:bg-white/[0.12] hover:shadow-[0_18px_60px_rgba(128,88,200,0.42)] ${performanceMode ? "backdrop-blur-sm" : "backdrop-blur-xl"}`}
+                                className={`group relative flex w-full items-center gap-3 overflow-hidden rounded-2xl border border-white/15 bg-white/[0.08] px-3 py-3 text-left shadow-[0_10px_40px_rgba(55,35,88,0.3)] transition-colors duration-300 hover:border-violet-200/30 hover:bg-white/[0.12] ${performanceMode ? "backdrop-blur-sm" : "backdrop-blur-xl"}`}
                               >
                                 <div className="pointer-events-none absolute inset-0 bg-gradient-to-br from-white/10 via-transparent to-violet-400/10 opacity-70 transition-opacity duration-700 group-hover:opacity-100" />
                                 <div className="relative h-14 w-14 flex-shrink-0 overflow-hidden rounded-xl bg-white/5">
@@ -609,8 +589,7 @@ export const PlaylistPanel = memo(function PlaylistPanel({
                                 </svg>
                               </button>
                             </motion.li>
-                            );
-                          })}
+                          ))}
                         </ul>
                       )}
                     </motion.div>
@@ -675,7 +654,7 @@ export const PlaylistPanel = memo(function PlaylistPanel({
                             type="button"
                             disabled={!deviceId}
                             onClick={() => void startPlaylist(selectedPlaylist.uri, false)}
-                            className="flex-1 rounded-2xl border border-violet-300/20 bg-violet-400/10 px-5 py-3 font-sans text-xs uppercase tracking-widest text-white/70 transition-all duration-500 hover:bg-violet-400/20 disabled:cursor-not-allowed disabled:opacity-40"
+                            className="eh-primary flex-1 disabled:cursor-not-allowed disabled:opacity-40"
                           >
                             Play
                           </button>
@@ -683,7 +662,7 @@ export const PlaylistPanel = memo(function PlaylistPanel({
                             type="button"
                             disabled={!deviceId}
                             onClick={() => void startPlaylist(selectedPlaylist.uri, true)}
-                            className="flex-1 rounded-2xl border border-white/15 bg-white/5 px-5 py-3 font-sans text-xs uppercase tracking-widest text-white/70 transition-all duration-500 hover:bg-white/10 disabled:cursor-not-allowed disabled:opacity-40"
+                            className="eh-chip flex-1 disabled:cursor-not-allowed disabled:opacity-40"
                           >
                             Shuffle
                           </button>
