@@ -12,6 +12,7 @@ import {
   type PlaybackContext,
 } from "@/hooks/useSpotifyWebPlayer";
 import { useEchoStore, type JournalEntry } from "@/store/useEchoStore";
+import { useLibrarySync } from "@/hooks/useLibrarySync";
 import { FilmGrain } from "./FilmGrain";
 import { LivingAlbumArt } from "./LivingAlbumArt";
 import { DualLyric } from "./DualLyric";
@@ -177,6 +178,7 @@ export function YearningPlayer() {
   const router = useRouter();
   const addEntry = useEchoStore((s) => s.addEntry);
   const performanceMode = useEchoStore((s) => s.performanceMode);
+  useLibrarySync();
 
   const {
     deviceId,
@@ -211,20 +213,20 @@ export function YearningPlayer() {
   const [contextName, setContextName] = useState<string | null>(null);
   const contextCacheRef = useRef<Map<string, string>>(new Map());
 
+  const contextUri = active?.context?.uri ?? null;
   useEffect(() => {
-    const ctx = active?.context;
-    if (!ctx?.uri) { setContextName(null); return; }
+    if (!contextUri) { setContextName(null); return; }
 
-    const cached = contextCacheRef.current.get(ctx.uri);
+    const cached = contextCacheRef.current.get(contextUri);
     if (cached) { setContextName(cached); return; }
 
-    if (!ctx.uri.startsWith("spotify:playlist:")) {
-      const type = ctx.uri.split(":")[1] ?? "context";
+    if (!contextUri.startsWith("spotify:playlist:")) {
+      const type = contextUri.split(":")[1] ?? "context";
       setContextName(type.charAt(0).toUpperCase() + type.slice(1));
       return;
     }
 
-    const playlistId = ctx.uri.split(":")[2];
+    const playlistId = contextUri.split(":")[2];
     if (!playlistId) return;
 
     let cancelled = false;
@@ -237,12 +239,12 @@ export function YearningPlayer() {
           contextCacheRef.current.set(p.uri, p.name);
         }
         if (!cancelled) {
-          setContextName(contextCacheRef.current.get(ctx.uri) ?? "Playlist");
+          setContextName(contextCacheRef.current.get(contextUri) ?? "Playlist");
         }
       } catch { /* ignore */ }
     })();
     return () => { cancelled = true; };
-  }, [active?.context?.uri]);
+  }, [contextUri]);
 
   const lastRemoteRef = useRef<PlayerSnapshot | null>(null);
   useEffect(() => {

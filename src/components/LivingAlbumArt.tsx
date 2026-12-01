@@ -22,7 +22,7 @@ export const LivingAlbumArt = memo(function LivingAlbumArt({
   const containerRef = useRef<HTMLDivElement>(null);
   const tiltRef = useRef({ x: 0, y: 0 });
   const innerRef = useRef<HTMLDivElement>(null);
-  const rafId = useRef<number>();
+  const rafId = useRef<number | undefined>(undefined);
 
   const onMove = useCallback((e: MouseEvent) => {
     if (!containerRef.current) return;

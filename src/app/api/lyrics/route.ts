@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getSpotifyInternalToken } from "@/lib/spotifyLyricsToken";
 import { normalizeLyricDisplayText } from "@/lib/lyricSync";
+import { getValidAccessToken } from "@/lib/session";
 
 export const dynamic = "force-dynamic";
 
@@ -348,6 +349,11 @@ async function fetchNeteaseLyrics(
 /* ─── Main handler ─── */
 
 export async function GET(req: NextRequest) {
+  const session = await getValidAccessToken();
+  if (!session) {
+    return NextResponse.json({ error: "unauthorized" }, { status: 401 });
+  }
+
   const artist = req.nextUrl.searchParams.get("artist") || "";
   const track = req.nextUrl.searchParams.get("track") || "";
   const trackId = req.nextUrl.searchParams.get("trackId") || "";

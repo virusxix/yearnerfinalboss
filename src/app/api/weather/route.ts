@@ -1,9 +1,15 @@
 import { NextRequest, NextResponse } from "next/server";
+import { getValidAccessToken } from "@/lib/session";
 
 export const dynamic = "force-dynamic";
 
 /** Open-Meteo current weather — no API key */
 export async function GET(req: NextRequest) {
+  const session = await getValidAccessToken();
+  if (!session) {
+    return NextResponse.json({ error: "unauthorized" }, { status: 401 });
+  }
+
   const lat = req.nextUrl.searchParams.get("lat");
   const lon = req.nextUrl.searchParams.get("lon");
   const latitude = lat ? parseFloat(lat) : 40.7128;

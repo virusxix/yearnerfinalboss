@@ -143,7 +143,7 @@ export const EchoRecall = memo(function EchoRecall({
   const [visible, setVisible] = useState(false);
   const [detailWhisper, setDetailWhisper] = useState<Whisper | null>(null);
   const seenSongs = useRef(new Set<string>());
-  const timerRef = useRef<ReturnType<typeof setTimeout>>();
+  const timerRef = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
 
   const songWhispers = useMemo(() => {
     if (!songId) return [];

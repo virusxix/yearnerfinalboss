@@ -4,16 +4,18 @@ import { getValidAccessToken } from "@/lib/session";
 
 export const dynamic = "force-dynamic";
 
-/* eslint-disable */
-
 export async function GET(req: NextRequest) {
+  if (process.env.NODE_ENV === "production") {
+    return NextResponse.json({ error: "not_found" }, { status: 404 });
+  }
+
   const token = await getValidAccessToken();
   if (!token) {
     return NextResponse.json({ error: "unauthorized" }, { status: 401 });
   }
 
   const headers = { Authorization: `Bearer ${token}` };
-  const scopeCookie = cookies().get("eh_spotify_scope")?.value ?? null;
+  const scopeCookie = (await cookies()).get("eh_spotify_scope")?.value ?? null;
 
   const meRes = await fetch("https://api.spotify.com/v1/me", { headers });
   let me: any = null;
@@ -95,9 +97,8 @@ export async function GET(req: NextRequest) {
   }
 
   return NextResponse.json({
-    tokenPreview: token.slice(0, 8) + "...",
     grantedScopes: scopeCookie,
-    me: me ? { id: me.id, email: me.email, product: me.product } : null,
+    me: me ? { id: me.id, product: me.product } : null,
     playlists,
     deepDive,
   });

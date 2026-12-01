@@ -71,6 +71,11 @@ export async function POST(req: NextRequest) {
       path = "";
       fetchBody = JSON.stringify({ device_ids: [deviceId], play: Boolean(body.play) });
       break;
+    case "shuffle":
+      method = "PUT";
+      path = `/shuffle?state=${body.state === false ? "false" : "true"}`;
+      if (deviceId) path += `&device_id=${encodeURIComponent(deviceId)}`;
+      break;
     default:
       return NextResponse.json({ error: "unknown action" }, { status: 400 });
   }
