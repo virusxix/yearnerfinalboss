@@ -91,7 +91,7 @@ export const LivingAlbumArt = memo(function LivingAlbumArt({
           onClick={() => setAlbumFocus(true)}
         >
           <div
-            className="relative h-48 w-48 overflow-hidden rounded-2xl shadow-2xl transition-shadow duration-700 group-hover:shadow-[0_0_80px_rgba(160,140,220,0.3)] md:h-60 md:w-60"
+            className="relative h-36 w-36 overflow-hidden rounded-[1.35rem] shadow-2xl ring-1 ring-white/15 transition-shadow duration-700 group-hover:shadow-[0_0_80px_rgba(160,140,220,0.3)] sm:h-48 sm:w-48 md:h-56 md:w-56"
             style={{
               boxShadow: `0 0 60px ${glowColor}33, 0 20px 60px rgba(0,0,0,0.4)`,
             }}

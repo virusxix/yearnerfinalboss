@@ -17,9 +17,12 @@ function LandingInner() {
 
   return (
     <main className="relative flex min-h-screen flex-col items-center justify-center overflow-hidden">
+      <div className="absolute inset-0 bg-[#140c1c]" />
+      <div className="absolute -left-16 top-[-8%] h-[46vh] w-[46vh] rounded-full bg-[#7a4ea8]/45 blur-3xl" />
+      <div className="absolute bottom-[-12%] right-[-8%] h-[42vh] w-[42vh] rounded-full bg-[#1c4f78]/50 blur-3xl" />
       <video
-        className="absolute inset-0 h-full w-full scale-105 object-cover opacity-50"
-        style={{ filter: "blur(8px) saturate(0.85)" }}
+        className="absolute inset-0 h-full w-full scale-105 object-cover opacity-45"
+        style={{ filter: "blur(8px) saturate(0.9)" }}
         autoPlay
         loop
         muted
@@ -29,14 +32,12 @@ function LandingInner() {
       >
         <source src={RAIN_VIDEO} type="video/mp4" />
       </video>
+      <div className="absolute inset-0 bg-gradient-to-b from-[#0a0610]/35 via-[#120a18]/45 to-[#08060c]/80" />
 
-      <div className="absolute inset-0 bg-gradient-to-b from-[#0a0610]/80 via-[#120a18]/70 to-[#08060c]/95" />
-
-      <div className="relative z-10 flex w-full max-w-[min(100%,72rem)] flex-col items-center justify-center px-6 text-center">
-        <h1 className="sr-only">Echo &amp; Haze</h1>
-        <p className="font-sans text-xs uppercase tracking-[0.35em] text-white/45">
+      <div className="relative z-10 flex w-full max-w-3xl flex-col items-center justify-center px-5 text-center sm:px-6">
+        <h1 className="font-serif text-lg tracking-wide text-white/85">
           Echo &amp; Haze
-        </p>
+        </h1>
         <div className="lyric-text-fade mt-8 md:mt-10">
           <motion.p
             className="lyric-text"
@@ -47,38 +48,40 @@ function LandingInner() {
             {LANDING_LYRIC}
           </motion.p>
         </div>
-        <p className="mt-8 font-sans text-sm leading-relaxed text-white/55 md:mt-10">
-          An immersive player for mood, memory, and the line that hits you when
-          the world goes quiet.
+        <p className="mt-8 max-w-md font-sans text-sm leading-relaxed text-white/60 md:mt-10">
+          One line at a time. Keep the moment, then come back to it later.
         </p>
 
         {err ? (
-          <p className="mt-6 rounded-xl border border-rose-500/30 bg-rose-950/30 px-4 py-2 font-sans text-xs text-rose-200/90">
+          <p className="mt-6 max-w-md rounded-2xl border border-rose-300/25 bg-rose-950/40 px-4 py-3 font-sans text-sm leading-relaxed text-rose-100/90">
             {decodeURIComponent(err)}
           </p>
         ) : null}
 
         <motion.div
-          className="mt-12"
+          className="mt-10"
           whileHover={{ scale: 1.03 }}
           whileTap={{ scale: 0.98 }}
           transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
         >
           <Link
             href="/api/auth/spotify"
-            className="group relative inline-flex items-center justify-center rounded-full px-12 py-4 font-sans text-sm font-medium tracking-wide text-white/95"
+            className="eh-primary px-8"
           >
-            <span
-              className="absolute inset-0 rounded-full opacity-60 blur-xl transition-opacity duration-700 group-hover:opacity-90"
-              style={{
-                background:
-                  "radial-gradient(circle at 50% 50%, rgba(180,160,255,0.5), transparent 65%)",
-              }}
-            />
-            <span className="absolute inset-0 rounded-full border border-white/20 bg-white/10 backdrop-blur-md transition-all duration-700 group-hover:border-white/35 group-hover:bg-white/[0.14]" />
-            <span className="relative">Enter the Haze</span>
+            Enter the Haze
           </Link>
         </motion.div>
+
+        <ul className="mt-10 flex flex-wrap items-center justify-center gap-2">
+          {["Synced lyrics", "Playlists", "Saved lines"].map((item) => (
+            <li
+              key={item}
+              className="rounded-full border border-white/10 bg-black/20 px-3 py-1.5 font-sans text-[11px] uppercase tracking-[0.16em] text-white/50 backdrop-blur-md"
+            >
+              {item}
+            </li>
+          ))}
+        </ul>
       </div>
     </main>
   );

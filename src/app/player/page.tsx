@@ -22,8 +22,9 @@ export default function PlayerPage() {
 
   if (ok !== true) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-[#08060c] font-sans text-sm text-white/40">
-        Crossing the threshold…
+      <div className="flex min-h-screen flex-col items-center justify-center gap-3 bg-[#08060c] font-sans text-sm text-white/50">
+        <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-violet-200/80" />
+        Crossing the threshold
       </div>
     );
   }
