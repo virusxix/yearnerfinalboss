@@ -30,7 +30,11 @@ const JournalPanel = dynamic(
   () => import("./JournalPanel").then((m) => m.JournalPanel),
   { ssr: false, loading: () => null }
 );
-const PlaylistPanel = dynamic<{ deviceId: string | null; performanceMode?: boolean }>(
+const PlaylistPanel = dynamic<{
+  deviceId: string | null;
+  performanceMode?: boolean;
+  preparePlayback?: () => Promise<void>;
+}>(
   () => import("./PlaylistPanel").then((m) => m.PlaylistPanel),
   { ssr: false, loading: () => null }
 );
@@ -180,6 +184,8 @@ export function YearningPlayer() {
     sdkError,
     snapshot,
     togglePlay,
+    playOnDevice,
+    preparePlayback,
     next,
     prev,
     seek,
@@ -416,36 +422,22 @@ export function YearningPlayer() {
 
   const onJournalReplay = useCallback(
     async (entry: JournalEntry) => {
-      if (!deviceId) return;
-      await fetch("/api/spotify/control", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          action: "play",
-          uri: entry.trackUri,
-          position_ms: entry.positionMs,
-          device_id: deviceId,
-        }),
+      await playOnDevice({
+        uri: entry.trackUri,
+        position_ms: entry.positionMs,
       });
     },
-    [deviceId]
+    [playOnDevice]
   );
 
   const onSeekReplay = useCallback(
     async (trackUri: string, positionMs: number) => {
-      if (!deviceId) return;
-      await fetch("/api/spotify/control", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          action: "play",
-          uri: trackUri,
-          position_ms: positionMs,
-          device_id: deviceId,
-        }),
+      await playOnDevice({
+        uri: trackUri,
+        position_ms: positionMs,
       });
     },
-    [deviceId]
+    [playOnDevice]
   );
 
   const logout = async () => {
@@ -483,7 +475,11 @@ export function YearningPlayer() {
         >
           Leave
         </button>
-        <PlaylistPanel deviceId={deviceId} performanceMode={performanceMode} />
+        <PlaylistPanel
+          deviceId={deviceId}
+          performanceMode={performanceMode}
+          preparePlayback={preparePlayback}
+        />
       </div>
 
       {/* Top-right controls */}
@@ -504,16 +500,12 @@ export function YearningPlayer() {
               Nothing is playing yet.
             </p>
             <p className="mt-4 font-sans text-sm leading-relaxed text-white/45">
-              Open Spotify, start a track, then transfer playback to{" "}
-              <span className="text-white/70">Echo &amp; Haze</span> from your
-              devices menu—or press play here once this web player is active.
+              Press play to pull your Spotify session into this tab, or open{" "}
+              <span className="text-white/70">Playlists</span> and choose a song.
+              Audio plays here only on Spotify Premium, in Chrome, Edge, or Firefox
+              on a computer.
             </p>
-            {sdkError ? (
-              <p className="mt-4 font-sans text-xs text-amber-200/70">
-                Player: {sdkError} (Premium + Web Playback required in your
-                market.)
-              </p>
-            ) : !ready ? (
+            {!sdkError && !ready ? (
               <p className="mt-4 font-sans text-xs text-white/35">
                 Waking the web player…
               </p>
@@ -604,6 +596,11 @@ export function YearningPlayer() {
               onSeek={onSeek}
             />
           ) : null}
+          {sdkError ? (
+            <p className="max-w-md text-center font-sans text-[11px] leading-relaxed text-amber-200/80">
+              {sdkError}
+            </p>
+          ) : null}
           <div className="flex w-full items-center justify-between">
             {/* Volume down */}
             <button
@@ -622,7 +619,7 @@ export function YearningPlayer() {
               <button
                 type="button"
                 aria-label="Previous"
-                onClick={() => prev()}
+                onClick={() => void prev()}
                 className="flex h-9 w-9 items-center justify-center rounded-full text-white/60 transition-colors hover:text-white"
               >
                 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" className="h-5 w-5">
@@ -631,11 +628,11 @@ export function YearningPlayer() {
               </button>
               <button
                 type="button"
-                aria-label={active?.isPlaying ? "Pause" : "Play"}
-                onClick={() => togglePlay()}
+                aria-label={snapshot.isPlaying ? "Pause" : "Play here"}
+                onClick={() => void togglePlay()}
                 className="flex h-11 w-11 items-center justify-center rounded-full border border-white/20 text-white/90 transition-colors hover:border-white/40 hover:text-white"
               >
-                {active?.isPlaying ? (
+                {snapshot.isPlaying ? (
                   <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" className="h-5 w-5">
                     <path fillRule="evenodd" d="M6.75 5.25a.75.75 0 0 1 .75-.75H9a.75.75 0 0 1 .75.75v13.5a.75.75 0 0 1-.75.75H7.5a.75.75 0 0 1-.75-.75V5.25Zm7.5 0A.75.75 0 0 1 15 4.5h1.5a.75.75 0 0 1 .75.75v13.5a.75.75 0 0 1-.75.75H15a.75.75 0 0 1-.75-.75V5.25Z" clipRule="evenodd" />
                   </svg>
@@ -648,7 +645,7 @@ export function YearningPlayer() {
               <button
                 type="button"
                 aria-label="Next"
-                onClick={() => next()}
+                onClick={() => void next()}
                 className="flex h-9 w-9 items-center justify-center rounded-full text-white/60 transition-colors hover:text-white"
               >
                 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" className="h-5 w-5">

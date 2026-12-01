@@ -30,6 +30,7 @@ type Track = {
 type Props = {
   deviceId: string | null;
   performanceMode?: boolean;
+  preparePlayback?: () => Promise<void>;
 };
 
 function formatDuration(ms: number) {
@@ -177,6 +178,7 @@ function TrackRow({
 export const PlaylistPanel = memo(function PlaylistPanel({
   deviceId,
   performanceMode = false,
+  preparePlayback,
 }: Props) {
   const [open, setOpen] = useState(false);
   const [playlists, setPlaylists] = useState<Playlist[]>([]);
@@ -305,30 +307,36 @@ export const PlaylistPanel = memo(function PlaylistPanel({
   const playTrack = useCallback(
     async (trackUri: string, contextUri: string) => {
       if (!deviceId) return;
-      await fetch("/api/spotify/control", {
+      await preparePlayback?.();
+      const res = await fetch("/api/spotify/control", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           action: "play",
           context_uri: contextUri,
-          uri: undefined,
           device_id: deviceId,
           offset: { uri: trackUri },
         }),
       });
+      if (!res.ok) {
+        const err = (await res.json().catch(() => ({}))) as { error?: string };
+        setTracksError(err.error || "Spotify did not start this song in the browser.");
+        return;
+      }
       if (previewAudioRef.current) {
         previewAudioRef.current.pause();
         previewAudioRef.current = null;
       }
       setOpen(false);
     },
-    [deviceId]
+    [deviceId, preparePlayback]
   );
 
   const shufflePlaylist = useCallback(
     async (contextUri: string) => {
       if (!deviceId) return;
-      await fetch("/api/spotify/control", {
+      await preparePlayback?.();
+      const res = await fetch("/api/spotify/control", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
@@ -337,9 +345,14 @@ export const PlaylistPanel = memo(function PlaylistPanel({
           device_id: deviceId,
         }),
       });
+      if (!res.ok) {
+        const err = (await res.json().catch(() => ({}))) as { error?: string };
+        setError(err.error || "Spotify did not start this playlist in the browser.");
+        return;
+      }
       setOpen(false);
     },
-    [deviceId]
+    [deviceId, preparePlayback]
   );
 
   const handleClose = useCallback(() => {
@@ -361,7 +374,7 @@ export const PlaylistPanel = memo(function PlaylistPanel({
       }
       const audio = new Audio(track.previewUrl);
       audio.volume = 0.34;
-      void audio.play();
+      void audio.play().catch(() => setPreviewTrackId(null));
       audio.onended = () => setPreviewTrackId(null);
       previewAudioRef.current = audio;
       setPreviewTrackId(track.id);
