@@ -4,14 +4,15 @@ const ACCESS = "eh_spotify_access";
 const REFRESH = "eh_spotify_refresh";
 const EXPIRES = "eh_spotify_expires";
 const SCOPE = "eh_spotify_scope";
+const USER = "eh_spotify_user";
 
-export function setSpotifyCookies(
+export async function setSpotifyCookies(
   accessToken: string,
   refreshToken: string,
   expiresInSec: number,
   scope?: string
 ) {
-  const store = cookies();
+  const store = await cookies();
   const maxAgeAccess = Math.max(60, expiresInSec - 60);
   const maxAgeRefresh = 60 * 60 * 24 * 365;
 
@@ -47,10 +48,11 @@ export function setSpotifyCookies(
   }
 }
 
-export function clearSpotifyCookies() {
-  const store = cookies();
+export async function clearSpotifyCookies() {
+  const store = await cookies();
   store.delete(ACCESS);
   store.delete(REFRESH);
   store.delete(EXPIRES);
   store.delete(SCOPE);
+  store.delete(USER);
 }

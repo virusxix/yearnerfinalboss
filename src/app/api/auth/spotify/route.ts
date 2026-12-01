@@ -1,29 +1,33 @@
 import { NextResponse } from "next/server";
 import { buildAuthorizeUrl } from "@/lib/spotify";
 import { cookies } from "next/headers";
+import { requestOrigin, spotifyCallbackUrl } from "@/lib/requestOrigin";
 
 export const dynamic = "force-dynamic";
 
+const cookieBase = {
+  httpOnly: true,
+  secure: process.env.NODE_ENV === "production",
+  sameSite: "lax" as const,
+  path: "/",
+  maxAge: 600,
+};
+
 export async function GET(req: Request) {
-  const origin = new URL(req.url).origin;
-  const base = process.env.NEXT_PUBLIC_APP_URL || origin;
+  const origin = requestOrigin(req);
 
   if (!process.env.SPOTIFY_CLIENT_ID || !process.env.SPOTIFY_CLIENT_SECRET) {
     const msg = encodeURIComponent(
       "Spotify credentials are not configured. Add SPOTIFY_CLIENT_ID and SPOTIFY_CLIENT_SECRET to your .env.local file."
     );
-    return NextResponse.redirect(`${base}/?error=${msg}`);
+    return NextResponse.redirect(`${origin}/?error=${msg}`);
   }
 
   const state = crypto.randomUUID();
-  const store = cookies();
-  store.set("eh_oauth_state", state, {
-    httpOnly: true,
-    secure: process.env.NODE_ENV === "production",
-    sameSite: "lax",
-    path: "/",
-    maxAge: 600,
-  });
-  const url = buildAuthorizeUrl(state);
+  const redirectUri = spotifyCallbackUrl(origin);
+  const store = await cookies();
+  store.set("eh_oauth_state", state, cookieBase);
+  store.set("eh_oauth_redirect", redirectUri, cookieBase);
+  const url = buildAuthorizeUrl(state, redirectUri);
   return NextResponse.redirect(url);
 }

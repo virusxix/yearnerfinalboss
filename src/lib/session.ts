@@ -6,12 +6,12 @@ const REFRESH = "eh_spotify_refresh";
 const EXPIRES = "eh_spotify_expires";
 const SCOPE = "eh_spotify_scope";
 
-function cookieStore() {
+async function cookieStore() {
   return cookies();
 }
 
 export async function getValidAccessToken(): Promise<string | null> {
-  const store = cookieStore();
+  const store = await cookieStore();
   let access = store.get(ACCESS)?.value ?? null;
   const refresh = store.get(REFRESH)?.value ?? null;
   const expMs = store.get(EXPIRES)?.value;

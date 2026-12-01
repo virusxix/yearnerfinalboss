@@ -13,7 +13,7 @@ Spotify-connected, immersive listening UI focused on one line of lyrics at a tim
 
 ## Prerequisites
 
-- Node.js 18+  
+- Node.js 20+  
 - Spotify account with **Premium** (required for Web Playback SDK in supported markets)  
 - A Spotify app in the [Spotify Developer Dashboard](https://developer.spotify.com/dashboard)
 
@@ -25,14 +25,17 @@ Copy `.env.example` to `.env.local` and fill in:
 |----------|-------------|
 | `SPOTIFY_CLIENT_ID` | From your Spotify app |
 | `SPOTIFY_CLIENT_SECRET` | From your Spotify app (server only) |
-| `SPOTIFY_REDIRECT_URI` | Must match the redirect URI in the dashboard exactly (default in example) |
-| `NEXT_PUBLIC_APP_URL` | Base URL of the app (e.g. `http://localhost:3000` for local dev) |
+| `SPOTIFY_SP_DC` | Optional. Spotify `sp_dc` cookie so lyrics match the Spotify app |
+
+Login uses the host in the address bar. The redirect URI is `{that host}/api/auth/spotify/callback`, so opening the app on another port or domain still returns to the same place.
 
 ### Spotify dashboard setup
 
 1. Create an app and open **Settings**.  
-2. Add **Redirect URI**: `http://localhost:3000/api/auth/spotify/callback` (or your production URL + `/api/auth/spotify/callback`).  
+2. Add a **Redirect URI** for each host you use, for example `http://localhost:3000/api/auth/spotify/callback` and your production URL + `/api/auth/spotify/callback`.  
 3. Save, then copy **Client ID** and **Client Secret** into `.env.local`.
+
+Notes and whispers are stored on the server in `data/libraries/`, tied to the Spotify account, so clearing the browser does not delete them. That folder is local to the machine running the app.
 
 ## Run locally
 

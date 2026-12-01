@@ -30,6 +30,7 @@ type Track = {
 type Props = {
   deviceId: string | null;
   performanceMode?: boolean;
+  preparePlayback?: () => Promise<void>;
 };
 
 function formatDuration(ms: number) {
@@ -121,21 +122,19 @@ function TrackRowInner({
           aria-label={`Play ${t.name}`}
         />
 
-        {t.previewUrl ? (
-          <button
+        <button
             type="button"
             onClick={(e) => {
               e.stopPropagation();
-              triggerPreview(t);
+              void triggerPreview(t);
             }}
-            className="absolute right-10 top-1/2 -translate-y-1/2 rounded-full border border-white/20 bg-white/10 p-1.5 text-white/70 opacity-0 backdrop-blur-md transition-all duration-400 group-hover:opacity-100 hover:text-white"
+            className="absolute right-10 top-1/2 z-10 -translate-y-1/2 rounded-full border border-white/20 bg-white/10 p-1.5 text-white/70 opacity-0 backdrop-blur-md transition-all duration-400 group-hover:opacity-100 hover:text-white"
             aria-label={`Preview ${t.name}`}
           >
             <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" fill="currentColor" className="h-3 w-3">
               <path d="M4.5 3.5a.5.5 0 0 1 .77-.42l6 4a.5.5 0 0 1 0 .84l-6 4A.5.5 0 0 1 4.5 11.5v-8Z" />
             </svg>
           </button>
-        ) : null}
 
         {previewTrackId === t.id ? (
           <span className="absolute right-3 top-1/2 -translate-y-1/2 font-sans text-[9px] uppercase tracking-widest text-violet-200/70">
@@ -177,6 +176,7 @@ function TrackRow({
 export const PlaylistPanel = memo(function PlaylistPanel({
   deviceId,
   performanceMode = false,
+  preparePlayback,
 }: Props) {
   const [open, setOpen] = useState(false);
   const [playlists, setPlaylists] = useState<Playlist[]>([]);
@@ -194,6 +194,7 @@ export const PlaylistPanel = memo(function PlaylistPanel({
     "#3d2438",
   ]);
   const [previewTrackId, setPreviewTrackId] = useState<string | null>(null);
+  const [previewError, setPreviewError] = useState<string | null>(null);
 
   const trackCacheRef = useRef<Map<string, Track[]>>(new Map());
   const previewAudioRef = useRef<HTMLAudioElement | null>(null);
@@ -305,30 +306,54 @@ export const PlaylistPanel = memo(function PlaylistPanel({
   const playTrack = useCallback(
     async (trackUri: string, contextUri: string) => {
       if (!deviceId) return;
-      await fetch("/api/spotify/control", {
+      await preparePlayback?.();
+      const res = await fetch("/api/spotify/control", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           action: "play",
           context_uri: contextUri,
-          uri: undefined,
           device_id: deviceId,
           offset: { uri: trackUri },
         }),
       });
+      if (!res.ok) {
+        const err = (await res.json().catch(() => ({}))) as { error?: string };
+        setTracksError(err.error || "Spotify did not start this song in the browser.");
+        return;
+      }
       if (previewAudioRef.current) {
         previewAudioRef.current.pause();
         previewAudioRef.current = null;
       }
       setOpen(false);
     },
-    [deviceId]
+    [deviceId, preparePlayback]
   );
 
-  const shufflePlaylist = useCallback(
-    async (contextUri: string) => {
+  const startPlaylist = useCallback(
+    async (contextUri: string, shuffle: boolean) => {
       if (!deviceId) return;
+      await preparePlayback?.();
       await fetch("/api/spotify/control", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          action: "transfer",
+          device_id: deviceId,
+          play: false,
+        }),
+      });
+      await fetch("/api/spotify/control", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          action: "shuffle",
+          device_id: deviceId,
+          state: shuffle,
+        }),
+      });
+      const res = await fetch("/api/spotify/control", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
@@ -337,9 +362,23 @@ export const PlaylistPanel = memo(function PlaylistPanel({
           device_id: deviceId,
         }),
       });
+      if (!res.ok) {
+        const err = (await res.json().catch(() => ({}))) as { error?: string };
+        setError(err.error || "Spotify did not start this playlist in the browser.");
+        return;
+      }
+      await fetch("/api/spotify/control", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          action: "shuffle",
+          device_id: deviceId,
+          state: shuffle,
+        }),
+      });
       setOpen(false);
     },
-    [deviceId]
+    [deviceId, preparePlayback]
   );
 
   const handleClose = useCallback(() => {
@@ -353,15 +392,33 @@ export const PlaylistPanel = memo(function PlaylistPanel({
     }
   }, []);
 
-  const triggerPreview = useCallback((track: Track) => {
-    if (!track.previewUrl) return;
+  const triggerPreview = useCallback(async (track: Track) => {
+    setPreviewError(null);
     try {
+      let url = track.previewUrl;
+      if (!url) {
+        const r = await fetch(
+          `/api/preview?artist=${encodeURIComponent(track.artists)}&track=${encodeURIComponent(track.name)}`,
+          { cache: "no-store" }
+        );
+        if (r.status === 401) {
+          setPreviewError("Sign in again to preview.");
+          return;
+        }
+        const j = (await r.json().catch(() => ({}))) as { previewUrl?: string | null };
+        url = j.previewUrl ?? null;
+      }
+      if (!url) {
+        setPreviewError(`No 30-second preview for ${track.name}.`);
+        setPreviewTrackId(null);
+        return;
+      }
       if (previewAudioRef.current) {
         previewAudioRef.current.pause();
       }
-      const audio = new Audio(track.previewUrl);
+      const audio = new Audio(url);
       audio.volume = 0.34;
-      void audio.play();
+      await audio.play();
       audio.onended = () => setPreviewTrackId(null);
       previewAudioRef.current = audio;
       setPreviewTrackId(track.id);
@@ -370,6 +427,7 @@ export const PlaylistPanel = memo(function PlaylistPanel({
       }, 30_000);
     } catch {
       setPreviewTrackId(null);
+      setPreviewError("This browser blocked the preview.");
     }
   }, []);
 
@@ -605,15 +663,31 @@ export const PlaylistPanel = memo(function PlaylistPanel({
                       ) : null}
 
                       {/* Play all button */}
+                      {previewError ? (
+                        <p className="mb-3 font-sans text-[11px] leading-relaxed text-amber-200/75">
+                          {previewError}
+                        </p>
+                      ) : null}
+
                       {!tracksLoading && tracks.length > 0 ? (
-                        <button
-                          type="button"
-                          disabled={!deviceId}
-                          onClick={() => void shufflePlaylist(selectedPlaylist.uri)}
-                          className="mb-5 w-full rounded-2xl border border-violet-300/20 bg-violet-400/10 px-5 py-3 font-sans text-xs uppercase tracking-widest text-white/70 transition-all duration-500 hover:bg-violet-400/20 disabled:cursor-not-allowed disabled:opacity-40"
-                        >
-                          Play all
-                        </button>
+                        <div className="mb-5 flex gap-2">
+                          <button
+                            type="button"
+                            disabled={!deviceId}
+                            onClick={() => void startPlaylist(selectedPlaylist.uri, false)}
+                            className="flex-1 rounded-2xl border border-violet-300/20 bg-violet-400/10 px-5 py-3 font-sans text-xs uppercase tracking-widest text-white/70 transition-all duration-500 hover:bg-violet-400/20 disabled:cursor-not-allowed disabled:opacity-40"
+                          >
+                            Play
+                          </button>
+                          <button
+                            type="button"
+                            disabled={!deviceId}
+                            onClick={() => void startPlaylist(selectedPlaylist.uri, true)}
+                            className="flex-1 rounded-2xl border border-white/15 bg-white/5 px-5 py-3 font-sans text-xs uppercase tracking-widest text-white/70 transition-all duration-500 hover:bg-white/10 disabled:cursor-not-allowed disabled:opacity-40"
+                          >
+                            Shuffle
+                          </button>
+                        </div>
                       ) : null}
 
                       {tracksLoading ? (
@@ -638,7 +712,7 @@ export const PlaylistPanel = memo(function PlaylistPanel({
                           <button
                             type="button"
                             disabled={!deviceId}
-                            onClick={() => void shufflePlaylist(selectedPlaylist.uri)}
+                            onClick={() => void startPlaylist(selectedPlaylist.uri, false)}
                             className="inline-flex items-center gap-2 rounded-2xl border border-violet-300/20 bg-violet-400/10 px-8 py-3.5 font-sans text-xs uppercase tracking-widest text-white/80 transition-all duration-500 hover:bg-violet-400/20 hover:text-white disabled:cursor-not-allowed disabled:opacity-40"
                           >
                             <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" fill="currentColor" className="h-3.5 w-3.5">

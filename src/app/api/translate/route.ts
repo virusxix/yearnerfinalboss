@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { getValidAccessToken } from "@/lib/session";
 
 export const dynamic = "force-dynamic";
 
@@ -21,6 +22,11 @@ function hasNonLatinChars(text: string): boolean {
 }
 
 export async function POST(req: NextRequest) {
+  const session = await getValidAccessToken();
+  if (!session) {
+    return NextResponse.json({ error: "unauthorized" }, { status: 401 });
+  }
+
   const body = (await req.json()) as { text?: string };
   const text = (body.text || "").trim();
   if (!text) {

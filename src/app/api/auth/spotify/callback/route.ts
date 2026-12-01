@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { exchangeCodeForTokens } from "@/lib/spotify";
 import { setSpotifyCookies } from "@/lib/cookies";
 import { cookies } from "next/headers";
+import { requestOrigin, spotifyCallbackUrl } from "@/lib/requestOrigin";
 
 export const dynamic = "force-dynamic";
 
@@ -12,11 +13,14 @@ export async function GET(req: NextRequest) {
   const err = url.searchParams.get("error");
   const retry = url.searchParams.get("retry");
 
-  const store = cookies();
+  const store = await cookies();
   const expected = store.get("eh_oauth_state")?.value;
+  const redirectUri =
+    store.get("eh_oauth_redirect")?.value || spotifyCallbackUrl(requestOrigin(req));
   store.delete("eh_oauth_state");
+  store.delete("eh_oauth_redirect");
 
-  const base = process.env.NEXT_PUBLIC_APP_URL || url.origin;
+  const base = requestOrigin(req);
 
   if (err) {
     return NextResponse.redirect(`${base}/?error=${encodeURIComponent(err)}`);
@@ -27,14 +31,14 @@ export async function GET(req: NextRequest) {
     }
     return NextResponse.redirect(
       `${base}/?error=${encodeURIComponent(
-        "invalid_state: please sign in again from the same tab and host (localhost)."
+        "invalid_state: please sign in again from the same tab."
       )}`
     );
   }
 
   try {
-    const tokens = await exchangeCodeForTokens(code);
-    setSpotifyCookies(
+    const tokens = await exchangeCodeForTokens(code, redirectUri);
+    await setSpotifyCookies(
       tokens.access_token,
       tokens.refresh_token,
       tokens.expires_in,

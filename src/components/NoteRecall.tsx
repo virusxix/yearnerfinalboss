@@ -119,7 +119,7 @@ export const NoteRecall = memo(function NoteRecall({
   const whispers = useEchoStore((s) => s.whispers);
   const [visible, setVisible] = useState(false);
   const [detailEntry, setDetailEntry] = useState<JournalEntry | null>(null);
-  const timerRef = useRef<ReturnType<typeof setTimeout>>();
+  const timerRef = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
 
   const songEntries = useMemo(() => {
     if (!songId) return [];

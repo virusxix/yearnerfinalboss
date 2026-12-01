@@ -3,8 +3,6 @@ import { getValidAccessToken } from "@/lib/session";
 
 export const dynamic = "force-dynamic";
 
-/* eslint-disable */
-
 type TrackDTO = {
   id: string;
   uri: string;
@@ -53,9 +51,10 @@ function normalizeItem(raw: any, idx: number): TrackDTO | null {
 
 export async function GET(
   _req: NextRequest,
-  { params }: { params: { id: string } }
+  { params }: { params: { id: string } | Promise<{ id: string }> }
 ) {
-  const playlistId = params.id?.trim() ?? "";
+  const { id } = await params;
+  const playlistId = id?.trim() ?? "";
   const token = await getValidAccessToken();
 
   if (!token) {

@@ -71,25 +71,40 @@ export async function POST(req: NextRequest) {
       path = "";
       fetchBody = JSON.stringify({ device_ids: [deviceId], play: Boolean(body.play) });
       break;
+    case "shuffle":
+      method = "PUT";
+      path = `/shuffle?state=${body.state === false ? "false" : "true"}`;
+      if (deviceId) path += `&device_id=${encodeURIComponent(deviceId)}`;
+      break;
     default:
       return NextResponse.json({ error: "unknown action" }, { status: 400 });
   }
 
   const url = path ? `${base}${path}` : base;
+  const headers: Record<string, string> = {
+    Authorization: `Bearer ${token}`,
+  };
+  // Pause and next/previous reject a JSON body. Only attach one when we have one.
+  if (fetchBody !== undefined) {
+    headers["Content-Type"] = "application/json";
+  }
   const res = await fetch(url, {
     method,
-    headers: {
-      Authorization: `Bearer ${token}`,
-      "Content-Type": "application/json",
-    },
+    headers,
     body: fetchBody,
   });
 
   if (res.status === 204 || res.ok) {
     return NextResponse.json({ ok: true });
   }
-  return NextResponse.json(
-    { error: await res.text() },
-    { status: res.status }
-  );
+  const raw = await res.text();
+  let message = raw;
+  try {
+    const parsed = JSON.parse(raw) as { error?: { message?: string; reason?: string } };
+    if (parsed.error?.message) message = parsed.error.message;
+    if (parsed.error?.reason) message = `${message} (${parsed.error.reason})`;
+  } catch {
+    /* Spotify sometimes returns plain text */
+  }
+  return NextResponse.json({ error: message }, { status: res.status });
 }

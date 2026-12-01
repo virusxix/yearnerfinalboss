@@ -18,7 +18,7 @@ export function MeshGradient({
 }: Props) {
   const ref = useRef<HTMLCanvasElement>(null);
   const colorsRef = useRef(colors);
-  const raf = useRef<number>();
+  const raf = useRef<number | undefined>(undefined);
 
   colorsRef.current = colors;
 

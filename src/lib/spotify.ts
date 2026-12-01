@@ -15,17 +15,14 @@ export const SPOTIFY_SCOPES = [
 export function getSpotifyCredentials() {
   const clientId = process.env.SPOTIFY_CLIENT_ID;
   const clientSecret = process.env.SPOTIFY_CLIENT_SECRET;
-  const redirectUri =
-    process.env.SPOTIFY_REDIRECT_URI ||
-    `${process.env.NEXT_PUBLIC_APP_URL || "http://localhost:3000"}/api/auth/spotify/callback`;
   if (!clientId || !clientSecret) {
     throw new Error("Missing SPOTIFY_CLIENT_ID or SPOTIFY_CLIENT_SECRET");
   }
-  return { clientId, clientSecret, redirectUri };
+  return { clientId, clientSecret };
 }
 
-export function buildAuthorizeUrl(state: string) {
-  const { clientId, redirectUri } = getSpotifyCredentials();
+export function buildAuthorizeUrl(state: string, redirectUri: string) {
+  const { clientId } = getSpotifyCredentials();
   const params = new URLSearchParams({
     response_type: "code",
     client_id: clientId,
@@ -37,8 +34,8 @@ export function buildAuthorizeUrl(state: string) {
   return `${SPOTIFY_AUTH}?${params.toString()}`;
 }
 
-export async function exchangeCodeForTokens(code: string) {
-  const { clientId, clientSecret, redirectUri } = getSpotifyCredentials();
+export async function exchangeCodeForTokens(code: string, redirectUri: string) {
+  const { clientId, clientSecret } = getSpotifyCredentials();
   const body = new URLSearchParams({
     grant_type: "authorization_code",
     code,
